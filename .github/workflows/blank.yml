@@ -1,0 +1,20 @@
+name: Check source branch
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+jobs:
+  only-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Allow only staging
+        env:
+          HEAD: ${{ github.head_ref }}
+          SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD" != "staging" ] || [ "$SOURCE_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "Only this repo's staging branch can merge into main."
+            exit 1
+          fi
